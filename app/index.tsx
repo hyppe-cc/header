@@ -6,7 +6,7 @@ import {
     MaterialTopTabBar,
     MaterialTopTabBarProps,
 } from "@react-navigation/material-top-tabs";
-import { Image } from "react-native";
+import { Image, View } from "react-native";
 import HeaderMotion, {
     createHeaderMotionScrollable,
     useActiveScrollId,
@@ -31,13 +31,14 @@ const HeaderMotionLegendList = createHeaderMotionScrollable(
 const ONE_TWITS = generateFakeTweets(100);
 const SECOND = generateFakeTweets(50);
 
+const COLOR_YOU_WANT_IN_SAFE_AREA = "#FFF";
+
 function CollapsibleHeader({
   topBarProps,
 }: {
   topBarProps: MaterialTopTabBarProps;
 }) {
   const { progress, progressThreshold } = useMotionProgress();
-  const insets = useSafeAreaInsets();
 
   const containerStyle = useAnimatedStyle(() => {
     const threshold = progressThreshold.get();
@@ -62,17 +63,19 @@ function CollapsibleHeader({
 
   return (
     /* Maybe add an sticky at position in order to stop on x top, like the safe, so Non dynamic should placed there insets.top */
-    <HeaderMotion.Header style={[containerStyle, { zIndex: 50 }]}>
-      {/* Cover photo */}
-      <HeaderMotion.Header.Dynamic style={infoStyle}>
-        <Image
-          style={{
-            aspectRatio: 16 / 9,
-            width: "100%",
-            backgroundColor: "tomato",
-          }}
-        />
-      </HeaderMotion.Header.Dynamic>
+    <HeaderMotion.Header style={[containerStyle, { zIndex: 1 }]}>
+      <View style={{ backgroundColor: COLOR_YOU_WANT_IN_SAFE_AREA }}>
+        {/* Cover photo */}
+        <HeaderMotion.Header.Dynamic style={infoStyle}>
+          <Image
+            style={{
+              aspectRatio: 16 / 9,
+              width: "100%",
+              backgroundColor: "tomato",
+            }}
+          />
+        </HeaderMotion.Header.Dynamic>
+      </View>
 
       <MaterialTopTabBar {...topBarProps} />
     </HeaderMotion.Header>
@@ -102,10 +105,14 @@ const ScreenTwo = () => {
 };
 
 export default function IndexPage() {
+  const insets = useSafeAreaInsets();
   const [activeScrollId, setActiveScrollId] = useActiveScrollId<string>("one");
 
   return (
-    <HeaderMotion activeScrollId={activeScrollId.sv}>
+    <HeaderMotion
+      activeScrollId={activeScrollId.sv}
+      progressThreshold={(measured) => measured - insets.top}
+    >
       <TopTab.Navigator
         screenListeners={({ route }) => ({
           focus: (e) => {
